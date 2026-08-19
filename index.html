@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmacia Santa Bárbara | Tu salud, nuestra prioridad</title>
+    <!-- Tailwind CSS para el diseño rápido y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para los íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Configuración personalizada de Tailwind para los colores de la marca -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#00e5b8', // Verde cian claro del logo
+                            DEFAULT: '#00b4d8', // Azul medio del logo
+                            dark: '#0077b6', // Azul oscuro
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-brand': 'linear-gradient(135deg, #00e5b8 0%, #00b4d8 100%)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+
+        .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      z-index: 1000;
+    }
+
+    /* Contenedor del Modal */
+    .modal-card {
+      background: #ffffff;
+      padding: 2rem;
+      border-radius: 16px;
+      max-width: 420px;
+      width: 90%;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      transform: scale(0.95) translateY(10px);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    /* Estado Activo */
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Botón Cerrar (X) */
+    .btn-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      color: #64748b;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* Estilos del contenido */
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-body {
+      font-size: 0.95rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.75rem;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+        /* Estilos personalizados para animaciones y elementos específicos */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Animación para el chat flotante */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        .chat-btn::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            border: 2px solid #00e5b8;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        /* Estilos de la tarjeta de producto */
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        
+        /* Ocultar barra de desplazamiento en el catálogo horizontal en móviles */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased font-sans">
+
+    <!-- Header / Navbar -->
+    <header class="fixed w-full z-50 glass-effect border-b border-gray-200 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <!-- Se utiliza un SVG que imita el logo proporcionado (Cruz con copa de Higea) -->
+                    <svg class="h-10 w-10 mr-3" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00e5b8" />
+                                <stop offset="100%" stop-color="#00b4d8" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Cruz -->
+                        <path d="M35 15 H65 V35 H85 V65 H65 V85 H35 V65 H15 V35 H35 V15 Z" fill="url(#logo-grad)" />
+                        <!-- Copa -->
+                        <path d="M35 50 Q50 70 65 50 L60 50 Q50 65 40 50 Z" fill="#ffffff" opacity="0.9" />
+                        <rect x="47" y="60" width="6" height="25" fill="#ffffff" opacity="0.9" />
+                        <rect x="42" y="82" width="16" height="3" fill="#ffffff" opacity="0.9" />
+                    </svg>
+                    <div>
+                        <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-light to-brand-dark leading-tight">Santa Bárbara</h1>
+                        <p class="text-xs text-gray-500 font-semibold tracking-wider">FARMACIA</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="text-gray-700 hover:text-brand-dark font-medium transition-colors">Inicio</a>
+                    <a href="#catalogo" class="text-gray-700 hover:text-brand-dark font-medium transition-colors">Catálogo</a>
+                    <a href="#sedes" class="text-gray-700 hover:text-brand-dark font-medium transition-colors">Sedes y Horarios</a>
+                    <a href="#enterate" class="text-gray-700 hover:text-brand-dark font-medium transition-colors">Entérate</a>
+                    <a href="#contacto" class="text-gray-700 hover:text-brand-dark font-medium transition-colors">Contacto</a>
+                </nav>
+
+                <!-- Redes y Cashea Banner Mini -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full border border-purple-200 flex items-center">
+                        <i class="fa-solid fa-bolt mr-1"></i> Aceptamos Cashea
+                    </span>
+                    <a href="https://www.instagram.com/farmaciasantabarbaratucupita/" target="_blank" class="text-gray-500 hover:text-pink-600 transition-colors">
+                        <i class="fa-brands fa-instagram text-xl"></i>
+                    </a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-brand-dark focus:outline-none p-2">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="px-4 pt-2 pb-6 space-y-1">
+                <a href="#inicio" class="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-dark rounded-md">Inicio</a>
+                <a href="#catalogo" class="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-dark rounded-md">Catálogo</a>
+                <a href="#sedes" class="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-dark rounded-md">Sedes y Horarios</a>
+                <a href="#enterate" class="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-dark rounded-md">Entérate</a>
+                <a href="#contacto" class="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-brand-dark rounded-md">Contacto</a>
+                <div class="mt-4 px-3 flex items-center justify-between">
+                    <span class="bg-purple-100 text-purple-700 text-sm font-bold px-3 py-1 rounded-full flex items-center" style="background-color: #e0de4b;">
+                        <i class="fa-solid fa-bolt mr-1"></i> Aceptamos Cashea
+                    </span>
+                    <a href="https://www.instagram.com/farmaciasantabarbaratucupita/" target="_blank" class="text-gray-500 hover:text-pink-600">
+                        <i class="fa-brands fa-instagram text-2xl"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="pt-28 pb-16 md:pt-32 md:pb-24 overflow-hidden relative">
+        <!-- Fondos decorativos -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-brand-light opacity-10 blur-3xl -z-10"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-brand-dark opacity-10 blur-3xl -z-10"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2 text-center md:text-left">
+                    <span class="inline-block py-1 px-3 rounded-full bg-brand-light/20 text-brand-dark text-sm font-semibold mb-4">
+                        En Tucupita, Estado Delta Amacuro
+                    </span>
+                    <h2 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight mb-6">
+                        Cuidamos de ti y tu familia con <span class="text-transparent bg-clip-text bg-gradient-brand">los mejores precios</span>
+                    </h2>
+                    <p class="text-lg text-gray-600 mb-8">
+                        Medicamentos, cuidado personal, víveres y más. Visita nuestras sedes y descubre todo lo que tenemos para ofrecerte.
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row items-center justify-center md:justify-start gap-4">
+                        <a href="#catalogo" class="w-full sm:w-auto px-8 py-3 rounded-full bg-gradient-brand text-white font-bold shadow-lg shadow-brand-light/30 hover:shadow-brand-light/50 transform hover:-translate-y-1 transition-all">
+                            Ver Productos
+                        </a>
+                        <!-- Promoción Cashea -->
+                        <div class="w-full sm:w-auto flex items-center justify-center px-6 py-3 rounded-full bg-white border-2 border-purple-200 shadow-sm" style="background-color: #e0de4b;">
+                            <span class="text-gray-700 font-medium mr-2">Paga en cuotas con</span>
+                            <img src="https://placehold.co/80x25/ffffff/7e22ce?text=Cashea" alt="Cashea" class="h-6 rounded">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:w-1/2 relative w-full max-w-md mx-auto">
+                    <!-- Imagen de la farmacia o collage de productos -->
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl aspect-[4/3] group">
+                        <img src="https://placehold.co/600x450/e2e8f0/64748b?text=Farmacia+Fachada/Interior" alt="Farmacia Santa Bárbara" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
+                            <div class="text-white">
+                                <p class="font-bold text-xl">Farmacia Santa Bárbara I C.A</p>
+                                <p class="text-sm flex items-center mt-1"><i class="fa-solid fa-star text-yellow-400 mr-1"></i> 4.7 Calificación</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Badge flotante -->
+                    <div class="absolute -bottom-6 -right-6 md:bottom-10 md:-left-10 bg-white p-4 rounded-xl shadow-xl flex items-center gap-4 animate-bounce" style="animation-duration: 3s;">
+                        <div class="bg-green-100 p-3 rounded-full text-green-600">
+                            <i class="fa-solid fa-clock text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 font-semibold uppercase">Abierto Hoy</p>
+                            <p class="font-bold text-gray-800">7:00 AM - 8:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Entérate (Eventos y Noticias) -->
+    <section id="enterate" class="py-16 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 inline-block relative">
+                    Entérate
+                    <span class="absolute -bottom-2 left-1/4 w-1/2 h-1 bg-brand rounded-full"></span>
+                </h2>
+                <p class="mt-4 text-gray-600">Eventos, promociones y noticias de nuestra comunidad.</p>
+            </div>
+
+            <!-- Evento Destacado: Carrera 7K -->
+            <div class="bg-gray-900 rounded-3xl overflow-hidden shadow-2xl relative mb-12">
+                <!-- Imagen de fondo oscura/deportiva -->
+                <div class="absolute inset-0 opacity-40 mix-blend-overlay">
+                    <img src="https://placehold.co/1200x600/1a202c/4a5568?text=Running+Event" alt="Fondo carrera" class="w-full h-full object-cover">
+                </div>
+                
+                <div class="relative p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 z-10">
+                    <div class="text-center md:text-left">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/20 text-brand-light font-semibold text-sm mb-4 border border-brand/30">
+                            <i class="fa-solid fa-fire text-orange-500"></i> Evento Destacado
+                        </div>
+                        <h3 class="text-3xl md:text-5xl font-black text-white mb-2 uppercase italic tracking-wider">
+                            Gran Carrera <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-light to-yellow-400">7K</span>
+                        </h3>
+                        <p class="text-gray-300 text-lg mb-6 max-w-lg">
+                            Únete a nosotros en esta ruta por la salud. ¡Corre, camina o trota! Premios, hidratación y sorpresas en la meta.
+                        </p>
+                        <div class="flex flex-wrap gap-4 justify-center md:justify-start text-sm font-medium text-gray-300 mb-8">
+                            <div class="flex items-center bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+                                <i class="fa-regular fa-calendar mr-2 text-brand-light"></i> Próximamente
+                            </div>
+                            <div class="flex items-center bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+                                <i class="fa-solid fa-location-dot mr-2 text-brand-light"></i> Tucupita, Delta Amacuro
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/10 p-6 rounded-2xl backdrop-blur-md border border-white/20 text-center w-full md:w-auto">
+                        <p class="text-white font-semibold mb-4">Asegura tu lugar hoy</p>
+                        <button onclick="document.getElementById('modal-inscripcion').classList.remove('hidden')" class="w-full px-8 py-4 bg-brand hover:bg-brand-light text-white font-bold rounded-xl transition-colors shadow-lg shadow-brand/30 flex justify-center items-center gap-2 group">
+                            ¡Inscribirme Ahora!
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Otras Noticias (Grid) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Noticia 1 -->
+                <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 hover:shadow-md transition-shadow">
+                    <img src="https://placehold.co/400x250/e2e8f0/64748b?text=Jornada+Salud" alt="Jornada de salud" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <span class="text-xs font-bold text-brand uppercase tracking-wider">Comunidad</span>
+                        <h4 class="font-bold text-lg text-gray-900 mt-1 mb-2">Jornada de Despistaje de Hipertensión</h4>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Acompáñanos este fin de semana en nuestra sede principal para chequeos gratuitos.</p>
+                        <a href="#" class="text-brand font-semibold text-sm hover:underline">Leer más <i class="fa-solid fa-angle-right text-xs"></i></a>
+                    </div>
+                </div>
+                <!-- Noticia 2 -->
+                <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 hover:shadow-md transition-shadow">
+                    <img src="https://placehold.co/400x250/e2e8f0/64748b?text=Nuevos+Productos" alt="Nuevos productos" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Productos</span>
+                        <h4 class="font-bold text-lg text-gray-900 mt-1 mb-2">Llegó nueva línea de Dermo-cosmética</h4>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Descubre los nuevos productos para el cuidado de tu piel, disponibles con pagos Cashea.</p>
+                        <a href="#" class="text-brand font-semibold text-sm hover:underline">Leer más <i class="fa-solid fa-angle-right text-xs"></i></a>
+                    </div>
+                </div>
+                <!-- Noticia 3 -->
+                <div class="bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 hover:shadow-md transition-shadow">
+                    <img src="https://placehold.co/400x250/e2e8f0/64748b?text=Instagram+Post" alt="Instagram" class="w-full h-48 object-cover">
+                    <div class="p-5">
+                        <span class="text-xs font-bold text-pink-600 uppercase tracking-wider">Redes Sociales</span>
+                        <h4 class="font-bold text-lg text-gray-900 mt-1 mb-2">¡Sorteo en nuestro Instagram!</h4>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">Participa y gana un combo de vitaminas. Visita nuestro perfil para las reglas.</p>
+                        <a href="https://www.instagram.com/farmaciasantabarbaratucupita/" target="_blank" class="text-pink-600 font-semibold text-sm hover:underline">Ir al post <i class="fa-solid fa-external-link-alt text-xs"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Catálogo de Productos -->
+    <section id="catalogo" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 inline-block relative">
+                        Nuestro Catálogo
+                        <span class="absolute -bottom-2 left-0 w-1/2 h-1 bg-brand rounded-full"></span>
+                    </h2>
+                    <p class="mt-4 text-gray-600">Encuentra todo lo que necesitas en un solo lugar.</p>
+                </div>
+                <!-- Filtros Categorías (simulados) -->
+                <div class="mt-6 md:mt-0 flex gap-2 overflow-x-auto hide-scrollbar w-full md:w-auto pb-2">
+                    <button class="px-4 py-2 bg-brand text-white rounded-full text-sm font-semibold whitespace-nowrap shadow-md">Todos</button>
+                    <button class="px-4 py-2 bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap transition-colors">Medicamentos</button>
+                    <button class="px-4 py-2 bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap transition-colors">Cuidado Personal</button>
+                    <button class="px-4 py-2 bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap transition-colors">Bebés</button>
+                </div>
+            </div>
+
+            <!-- Grid de Productos -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                
+                <!-- Producto 1 -->
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 product-card flex flex-col h-full cursor-pointer">
+                    <div class="relative mb-4 h-40 overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center">
+                        <span class="absolute top-2 left-2 bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">-15%</span>
+                        <img src="https://placehold.co/150x150/ffffff/a0aec0?text=Vitamina+C" alt="Producto" class="product-img h-32 object-contain transition-transform duration-300">
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-xs text-gray-500 mb-1">Suplementos</p>
+                        <h4 class="font-semibold text-gray-800 text-sm md:text-base leading-tight mb-2">Vitamina C + Zinc 1000mg</h4>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 line-through">Ref 12.00</p>
+                            <p class="font-bold text-brand-dark">Ref 10.20</p>
+                        </div>
+                        <button class="w-8 h-8 rounded-full bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors flex items-center justify-center" aria-label="Añadir">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Producto 2 -->
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 product-card flex flex-col h-full cursor-pointer">
+                    <div class="relative mb-4 h-40 overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center">
+                        <img src="https://placehold.co/150x150/ffffff/a0aec0?text=Acetaminofen" alt="Producto" class="product-img h-32 object-contain transition-transform duration-300">
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-xs text-gray-500 mb-1">Medicamentos</p>
+                        <h4 class="font-semibold text-gray-800 text-sm md:text-base leading-tight mb-2">Acetaminofén 500mg 20 Tabletas</h4>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between">
+                        <p class="font-bold text-brand-dark">Ref 2.50</p>
+                        <button class="w-8 h-8 rounded-full bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Producto 3 (Con etiqueta Cashea) -->
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 product-card flex flex-col h-full cursor-pointer border-purple-200">
+                    <div class="relative mb-4 h-40 overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center">
+                        <span class="absolute top-2 left-2 bg-purple-100 text-purple-700 text-xs font-bold px-2 py-1 rounded flex items-center"><i class="fa-solid fa-bolt text-[10px] mr-1"></i> Cashea</span>
+                        <img src="https://placehold.co/150x150/ffffff/a0aec0?text=Tensiometro" alt="Producto" class="product-img h-32 object-contain transition-transform duration-300">
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-xs text-gray-500 mb-1">Equipos Médicos</p>
+                        <h4 class="font-semibold text-gray-800 text-sm md:text-base leading-tight mb-2">Tensiómetro Digital de Brazo</h4>
+                    </div>
+                    <div class="mt-4 flex flex-col">
+                        <p class="font-bold text-brand-dark">Ref 45.00</p>
+                        <p class="text-xs text-purple-600 mt-1">Llévalo con 1 inicial + 3 cuotas</p>
+                    </div>
+                </div>
+
+                <!-- Producto 4 -->
+                <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 product-card flex flex-col h-full cursor-pointer">
+                    <div class="relative mb-4 h-40 overflow-hidden rounded-xl bg-gray-50 flex items-center justify-center">
+                        <img src="https://placehold.co/150x150/ffffff/a0aec0?text=Shampoo" alt="Producto" class="product-img h-32 object-contain transition-transform duration-300">
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-xs text-gray-500 mb-1">Cuidado Personal</p>
+                        <h4 class="font-semibold text-gray-800 text-sm md:text-base leading-tight mb-2">Shampoo Anticaspa 400ml</h4>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between">
+                        <p class="font-bold text-brand-dark">Ref 6.80</p>
+                        <button class="w-8 h-8 rounded-full bg-brand/10 text-brand hover:bg-brand hover:text-white transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-10 text-center">
+                <button class="px-6 py-2 border-2 border-brand text-brand hover:bg-brand hover:text-white font-semibold rounded-full transition-colors">
+                    Ver catálogo completo en WhatsApp
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sedes y Horarios -->
+    <section id="sedes" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900 inline-block relative">
+                    Nuestras Sedes
+                    <span class="absolute -bottom-2 left-1/4 w-1/2 h-1 bg-brand rounded-full"></span>
+                </h2>
+                <p class="mt-4 text-gray-600">Ubícanos fácilmente en Tucupita, Estado Delta Amacuro.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Sede Principal (Datos reales obtenidos) -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-brand/10 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    
+                    <div class="flex items-center gap-3 mb-4 relative z-10">
+                        <div class="w-12 h-12 rounded-full bg-brand text-white flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-store text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-900">Sede Principal</h3>
+                            <div class="flex items-center text-sm text-yellow-500">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                                <span class="text-gray-500 ml-1">(4.7)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4 relative z-10">
+                        <div class="flex items-start gap-3 text-gray-600">
+                            <i class="fa-solid fa-location-dot mt-1 text-brand"></i>
+                            <p class="text-sm">Diagonal al Banco Bicentenario, Local S/N, C. Dalla Costa, Tucupita 6401.</p>
+                        </div>
+                        
+                        <div class="flex items-start gap-3 text-gray-600">
+                            <i class="fa-regular fa-clock mt-1 text-brand"></i>
+                            <div class="text-sm w-full">
+                                <p class="font-semibold text-gray-800 mb-1 border-b pb-1">Horario de Atención:</p>
+                                <ul class="space-y-1">
+                                    <li class="flex justify-between"><span>Lunes a Domingo:</span> <span class="font-medium">7:00 AM - 8:00 PM</span></li>
+                                </ul>
+                                <span class="inline-block mt-2 text-xs bg-green-100 text-green-700 px-2 py-1 rounded font-bold">¡Abierto Todos los Días!</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 text-gray-600">
+                            <i class="fa-solid fa-phone text-brand"></i>
+                            <p class="text-sm">+58 287-7210835</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-gray-200 flex gap-2 relative z-10">
+                        <a href="https://maps.google.com/?cid=9087957244245476734" target="_blank" class="flex-1 bg-white border border-gray-300 text-gray-700 text-center py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-map text-brand mr-1"></i> Ver en Mapa
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Otras posibles sedes referenciales (C.3) -->
+                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200 relative overflow-hidden group">
+                     <div class="absolute top-0 right-0 w-24 h-24 bg-brand-light/10 rounded-bl-full -z-0 transition-transform group-hover:scale-110"></div>
+                    <div class="flex items-center gap-3 mb-4 relative z-10">
+                        <div class="w-12 h-12 rounded-full bg-brand-light text-white flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-shop text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg text-gray-900">Sede Calle 3</h3>
+                            <p class="text-xs text-gray-500">Farmacia "Santa Bárbara"</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4 relative z-10">
+                        <div class="flex items-start gap-3 text-gray-600">
+                            <i class="fa-solid fa-location-dot mt-1 text-brand-light"></i>
+                            <p class="text-sm">C. 3, Tucupita 6401, Delta Amacuro.</p>
+                        </div>
+                        <div class="flex items-start gap-3 text-gray-600">
+                            <i class="fa-regular fa-clock mt-1 text-brand-light"></i>
+                            <p class="text-sm italic">Consultar horario vía WhatsApp</p>
+                        </div>
+                    </div>
+                     <div class="mt-6 pt-4 border-t border-gray-200 flex gap-2 relative z-10 absolute bottom-6 w-[calc(100%-3rem)]">
+                        <a href="https://maps.google.com/?cid=10541152718368431974" target="_blank" class="flex-1 bg-white border border-gray-300 text-gray-700 text-center py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+                            <i class="fa-solid fa-map text-brand-light mr-1"></i> Ver en Mapa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contacto y Footer -->
+    <footer id="contacto" class="bg-gray-900 text-white pt-16 pb-8 border-t-4 border-brand">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <!-- Info de Marca -->
+                <div>
+                    <div class="flex items-center mb-4">
+                         <svg class="h-8 w-8 mr-2" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M35 15 H65 V35 H85 V65 H65 V85 H35 V65 H15 V35 H35 V15 Z" fill="#00e5b8" />
+                            <path d="M35 50 Q50 70 65 50 L60 50 Q50 65 40 50 Z" fill="#ffffff" />
+                            <rect x="47" y="60" width="6" height="25" fill="#ffffff" />
+                            <rect x="42" y="82" width="16" height="3" fill="#ffffff" />
+                        </svg>
+                        <span class="text-xl font-bold">Santa Bárbara</span>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+                        Tu farmacia de confianza en Tucupita. Ofrecemos una amplia variedad de medicamentos, productos de cuidado personal y más, con la mejor atención y opciones de pago.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="https://www.instagram.com/farmaciasantabarbaratucupita/" target="_blank" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gradient-to-tr hover:from-yellow-400 hover:via-pink-500 hover:to-purple-600 transition-all duration-300">
+                            <i class="fa-brands fa-instagram text-xl"></i>
+                        </a>
+                        <!-- Otros enlaces sociales si los tuvieran -->
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-[#25D366] transition-colors">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Enlaces Rápidos -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4 border-b border-gray-700 pb-2">Enlaces Rápidos</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#inicio" class="hover:text-brand-light transition-colors"><i class="fa-solid fa-angle-right mr-2 text-brand"></i> Inicio</a></li>
+                        <li><a href="#catalogo" class="hover:text-brand-light transition-colors"><i class="fa-solid fa-angle-right mr-2 text-brand"></i> Catálogo de Productos</a></li>
+                        <li><a href="#sedes" class="hover:text-brand-light transition-colors"><i class="fa-solid fa-angle-right mr-2 text-brand"></i> Sedes y Horarios</a></li>
+                        <li><a href="#enterate" class="hover:text-brand-light transition-colors"><i class="fa-solid fa-angle-right mr-2 text-brand"></i> Eventos y Noticias</a></li>
+                        <li><a href="#" class="hover:text-brand-light transition-colors"><i class="fa-solid fa-angle-right mr-2 text-brand"></i> Paga con Cashea</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contacto Rápido -->
+                <div>
+                    <h4 class="text-lg font-bold mb-4 border-b border-gray-700 pb-2">Contáctanos</h4>
+                    <ul class="space-y-4 text-sm text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-location-dot mt-1 mr-3 text-brand-light text-lg"></i>
+                            <span>C. Dalla Costa, Diagonal al Banco Bicentenario, Tucupita, Delta Amacuro.</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-phone mr-3 text-brand-light text-lg"></i>
+                            <span>+58 287-7210835</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa-solid fa-envelope mr-3 text-brand-light text-lg"></i>
+                            <span>info@farmaciasantabarbara.com</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
+                <p>&copy; 2024 Farmacia Santa Bárbara I C.A. Todos los derechos reservados.</p>
+                <p class="mt-2 md:mt-0">Diseñado para la salud de Tucupita.</p>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- Botón Flotante Chatbot -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button id="chat-toggle" class="chat-btn relative w-16 h-16 bg-gradient-brand rounded-full shadow-2xl flex items-center justify-center text-white hover:scale-110 transition-transform">
+            <i class="fa-solid fa-message text-2xl"></i>
+            <span class="absolute top-0 right-0 bg-red-500 w-4 h-4 rounded-full border-2 border-white"></span>
+        </button>
+
+        <!-- Ventana de Chat (Oculta por defecto) -->
+        <div id="chat-window" class="hidden absolute bottom-20 right-0 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col transition-all origin-bottom-right">
+            <!-- Header Chat -->
+            <div class="bg-gradient-brand p-4 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center text-brand">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm leading-tight">Asistente Virtual</p>
+                        <p class="text-[10px] text-brand-light">En línea</p>
+                    </div>
+                </div>
+                <button id="close-chat" class="text-white hover:text-gray-200"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <!-- Body Chat -->
+            <div class="p-4 h-64 overflow-y-auto bg-gray-50 text-sm space-y-3" id="chat-messages">
+                <div class="flex gap-2">
+                    <div class="w-6 h-6 rounded-full bg-brand/20 flex-shrink-0 flex items-center justify-center text-brand text-xs"><i class="fa-solid fa-robot"></i></div>
+                    <div class="bg-white p-2 rounded-lg rounded-tl-none shadow-sm border border-gray-100 text-gray-700 max-w-[80%]">
+                        ¡Hola! 👋 Soy el asistente virtual de Farmacia Santa Bárbara. ¿En qué te puedo ayudar hoy?
+                    </div>
+                </div>
+                <!-- Opciones rápidas -->
+                <div class="flex flex-col gap-1 pl-8">
+                    <button class="chat-option bg-brand-light/10 text-brand-dark border border-brand-light/30 rounded-full px-3 py-1 text-xs text-left hover:bg-brand-light/20 transition-colors">📍 ¿Dónde están ubicados?</button>
+                    <button class="chat-option bg-brand-light/10 text-brand-dark border border-brand-light/30 rounded-full px-3 py-1 text-xs text-left hover:bg-brand-light/20 transition-colors">⏰ ¿Cuál es el horario?</button>
+                    <button class="chat-option bg-brand-light/10 text-brand-dark border border-brand-light/30 rounded-full px-3 py-1 text-xs text-left hover:bg-brand-light/20 transition-colors">💳 ¿Aceptan Cashea?</button>
+                    <button class="chat-option bg-brand-light/10 text-brand-dark border border-brand-light/30 rounded-full px-3 py-1 text-xs text-left hover:bg-brand-light/20 transition-colors">🏃‍♂️ Info Carrera 7K</button>
+                </div>
+            </div>
+
+            <!-- Input Chat -->
+            <div class="p-3 border-t border-gray-200 bg-white flex gap-2">
+                <input type="text" placeholder="Escribe un mensaje..." class="w-full bg-gray-100 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-light">
+                <button class="w-10 h-10 rounded-full bg-brand text-white flex-shrink-0 flex items-center justify-center hover:bg-brand-dark transition-colors">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Inscripción Carrera -->
+    <div id="modal-inscripcion" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-[scale-in_0.2s_ease-out]">
+            <div class="bg-gray-900 p-6 text-center relative">
+                <button onclick="document.getElementById('modal-inscripcion').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 class="text-2xl font-black text-white italic">CARRERA <span class="text-brand-light">7K</span></h3>
+                <p class="text-gray-300 text-sm">Formulario de Pre-Inscripción</p>
+            </div>
+            <div class="p-6">
+                <form class="space-y-4" onsubmit="event.preventDefault(); showMessage('¡Gracias! Tu pre-inscripción ha sido registrada. Te contactaremos pronto.'); this.reset(); document.getElementById('modal-inscripcion').classList.add('hidden');">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                        <input type="text" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand focus:border-brand outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Cédula de Identidad</label>
+                        <input type="text" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand focus:border-brand outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono (WhatsApp)</label>
+                        <input type="tel" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand focus:border-brand outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Talla de Franela</label>
+                        <select class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-brand focus:border-brand outline-none">
+                            <option>S</option>
+                            <option>M</option>
+                            <option>L</option>
+                            <option>XL</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-brand text-white font-bold py-3 rounded-lg mt-4 hover:shadow-lg transition-shadow">
+                        Enviar Datos
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="customModal">
+    <div class="modal-card">
+      <button class="btn-close" id="btnCloseModal">&times;</button>
+      <h3 class="modal-title">¡Bienvenido de nuevo!</h3>
+      <p class="modal-body">
+        Esto es una página demostrativa como una propuesta visual para un desarrollo.
+        <br>
+        Si está interesado en este proyecto puede comunicarse a: <br> 
+        <a href="tel:+584249265154"> +584249265154 </a> | <a href="mailto:reni1997marquez@gmail.com"> reni1997marquez@gmail.com </a>
+      </p>
+      <button class="btn-primary" id="btnConfirm">Entendido</button>
+    </div>
+  </div>
+
+    <!-- Contenedor para mensajes tipo Toast (Reemplazo de alert) -->
+    <div id="toast-container" class="fixed top-24 right-4 z-50 flex flex-col gap-2"></div>
+
+    <!-- Scripts -->
+    <script>
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('customModal');
+      const btnClose = document.getElementById('btnCloseModal');
+      const btnConfirm = document.getElementById('btnConfirm');
+
+      // Abrir modal automáticamente al cargar el DOM
+      modal.classList.add('active');
+
+      const closeModal = () => modal.classList.remove('active');
+
+      // Eventos para cerrar
+      btnClose.addEventListener('click', closeModal);
+      btnConfirm.addEventListener('click', closeModal);
+
+      // Cerrar al hacer click fuera del modal (en el overlay)
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+    });
+        // Funcionalidad Menú Móvil
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Cerrar menú móvil al hacer click en un enlace
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Efecto Navbar al hacer scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 20) {
+                navbar.classList.add('shadow-md', 'bg-white/95');
+                navbar.classList.remove('border-b');
+            } else {
+                navbar.classList.remove('shadow-md', 'bg-white/95');
+                navbar.classList.add('border-b');
+            }
+        });
+
+        // Lógica del Chatbot
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatWindow = document.getElementById('chat-window');
+        const closeChat = document.getElementById('close-chat');
+        const chatMessages = document.getElementById('chat-messages');
+
+        function toggleChat() {
+            chatWindow.classList.toggle('hidden');
+            // Quitar animación del botón si se abre
+            if (!chatWindow.classList.contains('hidden')) {
+                chatToggle.classList.remove('chat-btn'); 
+            }
+        }
+
+        chatToggle.addEventListener('click', toggleChat);
+        closeChat.addEventListener('click', toggleChat);
+
+        // Respuestas simples del bot
+        const botResponses = {
+            "📍 ¿Dónde están ubicados?": "Estamos ubicados en Diagonal al Banco Bicentenario, Local S/N, C. Dalla Costa, Tucupita.",
+            "⏰ ¿Cuál es el horario?": "Abrimos todos los días, de Lunes a Domingo de 7:00 AM a 8:00 PM.",
+            "💳 ¿Aceptan Cashea?": "¡Sí! Aceptamos pagos a través de la app Cashea para que puedas pagar tus compras en cuotas. ⚡",
+            "🏃‍♂️ Info Carrera 7K": "La Carrera 7K es nuestro próximo gran evento. Puedes pre-inscribirte desde la sección 'Entérate' en esta página."
+        };
+
+        // Manejar clicks en opciones del chat
+        document.querySelectorAll('.chat-option').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const question = e.target.textContent;
+                
+                // Agregar mensaje del usuario
+                addChatMessage(question, 'user');
+                
+                // Remover opciones temporales
+                e.target.parentElement.style.display = 'none';
+
+                // Simular tipeo y responder
+                setTimeout(() => {
+                    const response = botResponses[question] || "Gracias por contactarnos. Te responderemos a la brevedad.";
+                    addChatMessage(response, 'bot');
+                }, 800);
+            });
+        });
+
+        function addChatMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender === 'user' 
+                ? 'flex gap-2 flex-row-reverse mt-2' 
+                : 'flex gap-2 mt-2';
+            
+            const avatar = sender === 'user' 
+                ? '<div class="w-6 h-6 rounded-full bg-gray-200 flex-shrink-0 flex items-center justify-center text-gray-500 text-xs"><i class="fa-solid fa-user"></i></div>'
+                : '<div class="w-6 h-6 rounded-full bg-brand/20 flex-shrink-0 flex items-center justify-center text-brand text-xs"><i class="fa-solid fa-robot"></i></div>';
+            
+            const bubbleClasses = sender === 'user'
+                ? 'bg-brand text-white p-2 rounded-lg rounded-tr-none shadow-sm max-w-[80%]'
+                : 'bg-white border border-gray-100 text-gray-700 p-2 rounded-lg rounded-tl-none shadow-sm max-w-[80%]';
+
+            msgDiv.innerHTML = `
+                ${avatar}
+                <div class="${bubbleClasses}">
+                    ${text}
+                </div>
+            `;
+            
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Sistema de Notificaciones (Reemplazo de alert)
+        function showMessage(text, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : 'bg-brand';
+            
+            toast.className = `${bgColor} text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'} text-xl"></i>
+                <span class="font-medium">${text}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Animar entrada
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            }, 10);
+            
+            // Remover después de 3 segundos
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
